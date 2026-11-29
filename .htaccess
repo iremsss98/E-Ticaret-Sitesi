@@ -1,0 +1,6 @@
+# XAMPP gibi proje klasörünün doğrudan sunulduğu kurulumlar için:
+# her şeyi public/ klasörüne yönlendir, kaynak kodu dışarı kapat.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -1,0 +1,17 @@
+# Apache: var olmayan tüm adresleri public/index.php'ye yönlendir.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Çoklu fotoğraf yükleme için PHP sınırları (Apache mod_php kullanan sunucularda).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 50M
+    php_value max_file_uploads 20
+</IfModule>

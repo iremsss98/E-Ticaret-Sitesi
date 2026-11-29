@@ -23,6 +23,12 @@ $navActive = static fn (string $prefix) => str_starts_with($currentPath, $prefix
 </head>
 <body>
 <a class="skip-link" href="#main">İçeriğe geç</a>
+<?php if ($demo): ?>
+<div class="demo-banner" role="note">
+    <strong>Demo site:</strong> Bu bir portföy projesidir; gerçek alışveriş yapılmaz. Lütfen gerçek kişisel bilgilerini girme.
+    <?php if (!$currentUser): ?><a href="<?= url('/giris') ?>">Demo hesabıyla dene →</a><?php endif; ?>
+</div>
+<?php endif; ?>
 
 <header class="site-header">
     <div class="container header-inner">

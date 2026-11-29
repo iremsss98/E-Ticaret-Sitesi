@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\HttpException;
 use App\Core\Response;
 use App\Core\Validator;
 
@@ -53,6 +54,23 @@ final class AuthController extends Controller
         $this->session->login((int) $user['id']);
         $this->session->flash('Tekrar hoş geldin, ' . $user['first_name'] . '!');
         return Response::redirect($next);
+    }
+
+    /** Demo modunda örnek hesapla tek tıkla giriş. */
+    public function demoLogin(): Response
+    {
+        if (!$this->config['app']['demo']) {
+            throw new HttpException(404);
+        }
+        $this->verifyCsrf();
+        $user = $this->users->findByEmail((string) $this->config['app']['demo_email']);
+        if (!$user) {
+            $this->session->flash('Demo hesabı bulunamadı. Örnek verileri yükleyin: php bin/install.php --seed', 'error');
+            return Response::redirect('/giris');
+        }
+        $this->session->login((int) $user['id']);
+        $this->session->flash('Demo hesabıyla giriş yaptın (' . $user['first_name'] . '). İlan verip düzenleyebilirsin; veriler düzenli olarak sıfırlanır.', 'info');
+        return Response::redirect($this->safeRedirectPath($this->request->input('next'), '/hesabim'));
     }
 
     public function registerForm(): Response

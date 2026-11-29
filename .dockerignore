@@ -1,0 +1,9 @@
+.git
+.github
+vendor
+tests
+docs
+.phpunit.cache
+config/config.local.php
+public/uploads/listings/*
+!public/uploads/listings/.gitkeep

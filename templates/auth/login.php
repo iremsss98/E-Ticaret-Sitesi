@@ -18,5 +18,16 @@
             </div>
             <button class="btn btn-primary btn-block" type="submit">Giriş yap</button>
         </form>
+
+        <?php if ($demo): ?>
+            <div class="demo-login">
+                <p class="muted small">Siteyi denemek için üye olmana gerek yok:</p>
+                <form action="<?= url('/giris/demo') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="next" value="<?= e($next) ?>">
+                    <button class="btn btn-ghost btn-block" type="submit"><?= icon('user') ?> Demo hesabıyla giriş yap</button>
+                </form>
+            </div>
+        <?php endif; ?>
     </div>
 </section>

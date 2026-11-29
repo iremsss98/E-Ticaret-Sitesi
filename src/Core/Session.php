@@ -7,11 +7,19 @@ namespace App\Core;
 /** Oturum, tek seferlik mesajlar (flash), eski form verisi ve CSRF koruması. */
 final class Session
 {
+    /** Komut satırında (testler) PHP oturumu yerine bellekte bir dizi kullanılır. */
+    private static bool $native = false;
+
     public function start(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
+        if (PHP_SAPI === 'cli') {
+            $_SESSION ??= [];
+            return;
+        }
+        self::$native = true;
         session_name('kidgo_session');
         session_set_cookie_params([
             'path'     => Url::base() . '/',
@@ -40,12 +48,17 @@ final class Session
     /** Oturum sabitleme saldırılarına karşı kimliği yeniler. */
     public function regenerate(): void
     {
-        session_regenerate_id(true);
+        if (self::$native) {
+            session_regenerate_id(true);
+        }
     }
 
     public function destroy(): void
     {
         $_SESSION = [];
+        if (!self::$native) {
+            return;
+        }
         if (ini_get('session.use_cookies')) {
             $p = session_get_cookie_params();
             setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);

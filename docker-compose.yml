@@ -1,0 +1,41 @@
+# Tek komutla çalıştırma:  docker compose up
+# Site: http://localhost:8080  (demo hesabı: ayse@example.com / demo1234)
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: kidgo
+      DB_USER: kidgo
+      DB_PASSWORD: kidgo
+      APP_DEMO: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/var/www/html/public/uploads/listings
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: kidgo
+      MYSQL_USER: kidgo
+      MYSQL_PASSWORD: kidgo
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_turkish_ci
+    volumes:
+      - db:/var/lib/mysql
+      # İlk açılışta tablolar ve örnek veriler otomatik yüklenir
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db:
+  uploads:

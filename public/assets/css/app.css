@@ -79,6 +79,14 @@ p { margin: 0 0 1em; }
 .icon-sm { width: .95em; height: .95em; }
 .icon-lg { width: 32px; height: 32px; color: var(--color-primary); }
 
+/* ---------- Demo ---------- */
+
+.demo-banner { background: var(--color-brown); color: #fff; text-align: center; font-size: .875rem; padding: 8px 16px; }
+.demo-banner a { color: #ffd9c7; font-weight: 700; margin-left: 6px; }
+.demo-banner a:hover { color: #fff; }
+.demo-login { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+.demo-login p { margin-bottom: 8px; text-align: center; }
+
 /* ---------- Buttons ---------- */
 
 .btn {

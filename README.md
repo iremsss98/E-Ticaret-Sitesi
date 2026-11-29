@@ -1,11 +1,36 @@
 # KİDGO
 
+[![Tests](https://github.com/iremsss98/E-Ticaret-Sitesi/actions/workflows/tests.yml/badge.svg)](https://github.com/iremsss98/E-Ticaret-Sitesi/actions/workflows/tests.yml)
+![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **İkinci el bebek ve çocuk ürünleri ilan sitesi.**
 Çocuğu büyüyen aileler kullanılmayan kıyafet, oyuncak ve eşyalarını ilana koyar; ihtiyacı olan aileler onları uygun fiyata bulur.
 
 ![Ana sayfa](docs/screenshots/anasayfa.jpg)
 
 > 2023'te bitirme projesi olarak yazıldı; daha sonra aynı fikirle, modern ve güvenli bir PHP mimarisiyle baştan yazıldı.
+
+**En hızlı deneme:** `docker compose up` → http://localhost:8080 → *Giriş yap → Demo hesabıyla giriş yap*
+
+<details>
+<summary><strong>English summary</strong></summary>
+
+KİDGO is a second-hand marketplace for baby and children's products, originally my 2023 graduation project
+and later rewritten from scratch. It is a framework-free **PHP 8 / MySQL** application with a small hand-written
+MVC core (front controller, router, request/response, views, validation) and no frontend framework.
+
+- Listings with up to 8 photos (re-encoded with GD, EXIF stripped), edit/delete/mark as sold, favourites
+- 13 categories / 74 subcategories, 50 brands, category and brand pages, faceted search with pagination
+- Security: prepared statements, output escaping, CSRF tokens, session fixation protection, login throttling,
+  ownership checks, uploads stored outside executable paths
+- Tested with PHPUnit: unit tests plus integration tests that run the whole app against a real MySQL database;
+  GitHub Actions runs them on PHP 8.1 and 8.3
+- One-command local setup with Docker; deployable to any shared PHP hosting ([deployment guide](docs/DEPLOY.md), in Turkish)
+
+Run locally: `docker compose up`, open http://localhost:8080 and use **“Demo hesabıyla giriş yap”** (log in with the demo account).
+</details>
 
 ## Özellikler
 
@@ -37,18 +62,37 @@
 ## Teknolojiler
 
 - **PHP 8.1+** (framework yok; küçük, okunabilir bir MVC yapısı)
-- **MySQL / MariaDB** (PDO, hazırlanmış sorgular)
+- **MySQL / MariaDB** (PDO, hazırlanmış sorgular, transaction)
 - Saf **HTML + CSS + JavaScript** (Bootstrap veya hazır tema yok)
-- **PHPUnit** ile birim testleri
+- **PHPUnit**: birim testleri ve uygulamayı gerçek veritabanıyla uçtan uca çalıştıran entegrasyon testleri
+- **GitHub Actions**: her gönderimde PHP 8.1 ve 8.3 ile testler
+- **Docker**: tek komutla site + veritabanı
 
 ## Kurulum
 
-### Gereksinimler
+### En kolay yol: Docker
+
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) kuruluysa proje klasöründe:
+
+```bash
+docker compose up
+```
+
+İlk açılışta veritabanı, tablolar ve örnek veriler otomatik kurulur. Site http://localhost:8080 adresinde,
+demo modu açık olarak çalışır. Kapatmak için `Ctrl+C`; verileri de silmek için:
+
+```bash
+docker compose down -v
+```
+
+### Docker olmadan (XAMPP veya kendi PHP/MySQL kurulumunuz)
+
+#### Gereksinimler
 
 PHP 8.1 veya üstü (`pdo_mysql`, `gd`, `fileinfo`, `mbstring` eklentileriyle) ve MySQL 5.7+ / MariaDB 10.3+.
 XAMPP bunların hepsini içerir.
 
-### 1. Veritabanı
+#### 1. Veritabanı
 
 ```bash
 mysql -u root -p -e "CREATE DATABASE kidgo CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci"
@@ -62,11 +106,17 @@ mysql -u root -p kidgo < database/schema.sql
 mysql -u root -p kidgo < database/seed.sql
 ```
 
+Ya da 2. adımdaki ayarları yaptıktan sonra kurulum komutuyla:
+
+```bash
+php bin/install.php --seed
+```
+
 phpMyAdmin kullanıyorsanız `kidgo` veritabanını oluşturup önce `schema.sql`, sonra `seed.sql` dosyasını içe aktarın.
 `seed.sql` örnek kategori, marka ve ilanları ekler. Demo hesapların şifresi `demo1234`:
 `ayse@example.com`, `mehmet@example.com`, `zeynep@example.com`.
 
-### Daha önce kurduysanız: veritabanı güncellemesi
+#### Daha önce kurduysanız: veritabanı güncellemesi
 
 Çoklu fotoğraf özelliğinden önce kurulmuş bir veritabanını, verileri silmeden güncellemek için:
 
@@ -74,10 +124,10 @@ phpMyAdmin kullanıyorsanız `kidgo` veritabanını oluşturup önce `schema.sql
 mysql -u root -p kidgo < database/migrations/001_listing_images.sql
 ```
 
-### 2. Ayarlar
+#### 2. Ayarlar
 
 Varsayılan bağlantı `root` kullanıcısı ve boş şifreyle `127.0.0.1/kidgo` veritabanıdır (XAMPP varsayılanı).
-Farklıysa `config/config.local.php` oluşturun (git'e eklenmez):
+Farklıysa `config/config.local.example.php` dosyasını `config/config.local.php` adıyla kopyalayıp düzenleyin (git'e eklenmez):
 
 ```php
 <?php
@@ -87,9 +137,9 @@ return [
 ];
 ```
 
-Aynı ayarlar ortam değişkenleriyle de verilebilir: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_DEBUG`.
+Aynı ayarlar ortam değişkenleriyle de verilebilir: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_DEBUG`, `APP_DEMO`.
 
-### 3. Çalıştırma
+#### 3. Çalıştırma
 
 **PHP'nin yerleşik sunucusuyla** (en kolayı):
 
@@ -121,9 +171,24 @@ composer install
 composer test
 ```
 
+Birim testleri veritabanı gerektirmez. Entegrasyon testleri `kidgo_test` adlı bir veritabanını her çalıştırmada
+sıfırdan kurar (bağlantı `DB_*` ortam değişkenleriyle verilir); veritabanına bağlanamazsa atlanır.
+
+```bash
+DB_USER=root DB_PASSWORD= composer test
+```
+
+## Yayına alma
+
+Ücretsiz bir PHP hostingde canlı demo açmak için adım adım rehber: [docs/DEPLOY.md](docs/DEPLOY.md).
+Demo modunda üstte "demo site" uyarısı çıkar ve giriş sayfasında tek tıkla demo hesabıyla girilebilir.
+Ziyaretçilerin eklediklerini temizlemek için `php bin/install.php --reset` komutu günlük olarak çalıştırılabilir.
+
 ## Proje yapısı
 
 ```
+├── .github/workflows/       GitHub Actions (testler)
+├── bin/install.php          Kurulum / demo sıfırlama komutu
 ├── config/config.php        Ayarlar (config.local.php ile ezilebilir)
 ├── database/
 │   ├── schema.sql           Tablolar (kategoriler iki seviyeli ağaç: parent_id)
@@ -136,12 +201,17 @@ composer test
 ├── src/
 │   ├── App.php              Yollar (routes) ve istek akışı
 │   ├── Core/                Router, Request, Response, Session, View, Validator
-│   ├── Controllers/         Sayfa mantığı (Home, Listing, Auth, Account)
+│   ├── Controllers/         Sayfa mantığı (Home, Listing, Catalog, Auth, Account)
 │   ├── Repositories/        Veritabanı sorguları
-│   ├── Services/            Fotoğraf yükleme
+│   ├── Services/            Fotoğraf yükleme, kurulum
 │   └── helpers.php          e(), url(), format_price() gibi şablon yardımcıları
 ├── templates/               Sayfa şablonları (layout + parçalar)
-└── tests/Unit/              PHPUnit testleri
+├── tests/
+│   ├── Unit/                Birim testleri
+│   └── Integration/         Uygulamayı gerçek veritabanıyla çalıştıran testler
+├── docs/DEPLOY.md           Yayına alma rehberi
+├── Dockerfile
+└── docker-compose.yml
 ```
 
 ### Adresler

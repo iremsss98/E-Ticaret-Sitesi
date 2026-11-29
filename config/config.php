@@ -13,6 +13,9 @@ $config = [
     'app' => [
         'name'  => 'KİDGO',
         'debug' => filter_var($env('APP_DEBUG', false), FILTER_VALIDATE_BOOL),
+        // Demo modu: üstte "demo site" uyarısı ve giriş sayfasında tek tıkla demo hesap girişi.
+        'demo'       => filter_var($env('APP_DEMO', false), FILTER_VALIDATE_BOOL),
+        'demo_email' => $env('APP_DEMO_EMAIL', 'ayse@example.com'),
     ],
     'db' => [
         'host'     => $env('DB_HOST', '127.0.0.1'),

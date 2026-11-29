@@ -53,6 +53,7 @@ final class App
 
         $r->get('/giris',   [AuthController::class, 'loginForm']);
         $r->post('/giris',  [AuthController::class, 'login']);
+        $r->post('/giris/demo', [AuthController::class, 'demoLogin']);
         $r->get('/kayit',   [AuthController::class, 'registerForm']);
         $r->post('/kayit',  [AuthController::class, 'register']);
         $r->post('/cikis',  [AuthController::class, 'logout']);
@@ -73,6 +74,7 @@ final class App
         $session->start();
         $view = new View(BASE_PATH . '/templates');
         $view->share('appName', $this->config['app']['name']);
+        $view->share('demo', (bool) $this->config['app']['demo']);
         $view->share('session', $session);
         $view->share('currentPath', $request->path);
         $view->share('currentUser', null);
